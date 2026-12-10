@@ -1,5 +1,6 @@
 import sqlite3
 import uuid
+import os
 import random
 import string
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
@@ -62,7 +63,6 @@ async def register_user(user: UserRegister):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
 
-    # Check if username already exists
     cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
     existing = cursor.fetchone()
     if existing:
@@ -104,7 +104,6 @@ async def save_score(score: ScoreSubmit):
 async def get_leaderboard():
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
-    # Top 50 unique best scores per user or just overall top records
     cursor.execute("SELECT username, wpm, accuracy, date FROM scores ORDER BY wpm DESC, accuracy DESC LIMIT 50")
     rows = cursor.fetchall()
     conn.close()
@@ -152,3 +151,37 @@ async def create_room(
         "players": {},
     }
     return {"room_id": room_id}
+
+@app.websocket("/ws/{room_id}")
+async def websocket_endpoint(websocket: WebSocket, room_id: str):
+    await websocket.accept()
+    if room_id not in rooms:
+        rooms[room_id] = {"words": generate_text(lang="en", word_count=40), "players": {}}
+
+    player_id = str(uuid.uuid4())[:8]
+    rooms[room_id]["players"][player_id] = {"socket": websocket, "progress": 0}
+
+    try:
+        await websocket.send_json({"type": "init", "words": rooms[room_id]["words"]})
+
+        while True:
+            data = await websocket.receive_json()
+            if "progress" in data:
+                rooms[room_id]["players"][player_id]["progress"] = data["progress"]
+                for p_id, p_data in rooms[room_id]["players"].items():
+                    try:
+                        await p_data["socket"].send_json({
+                            "type": "progress",
+                            "player": player_id,
+                            "progress": data["progress"]
+                        })
+                    except:
+                        pass
+    except WebSocketDisconnect:
+        if room_id in rooms and player_id in rooms[room_id]["players"]:
+            del rooms[room_id]["players"][player_id]
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port)
