@@ -509,6 +509,10 @@ document.addEventListener("keydown", (e) => {
             const finalWpm = Math.round((correctChars / 5) / (elapsedSec / 60));
             finishTest(finalWpm);
         }
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ progress: wordIndex }));
+        }
     }
 });
 
@@ -554,4 +558,44 @@ function finishTest(finalWpm) {
             })
         }).catch(() => {});
     }
+}
+
+// WebSocket Battle Ulanishi
+let ws = null;
+const urlParams = new URLSearchParams(window.location.search);
+const activeRoomId = urlParams.get("room");
+
+if (activeRoomId) {
+    const panel = document.getElementById("battle-panel");
+    const linkInput = document.getElementById("room-link");
+    panel.classList.remove("hidden");
+    linkInput.value = window.location.href;
+
+    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${wsProtocol}//${window.location.host}/ws/${activeRoomId}`;
+    
+    ws = new WebSocket(wsUrl);
+
+    ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === "init") {
+            setupWords(data.words);
+        } else if (data.type === "progress") {
+            updatePlayerTrack(data.player, data.progress);
+        }
+    };
+}
+
+function updatePlayerTrack(playerId, progress) {
+    let track = document.getElementById("players-track");
+    let pEl = document.getElementById(`player-${playerId}`);
+    if (!pEl) {
+        pEl = document.createElement("div");
+        pEl.id = `player-${playerId}`;
+        pEl.className = "player-progress-bar";
+        pEl.innerHTML = `<span>Hacker ${playerId}</span><div class="bar"><div class="fill" style="width: 0%"></div></div>`;
+        track.appendChild(pEl);
+    }
+    const percent = Math.min(100, Math.round((progress / words.length) * 100));
+    pEl.querySelector(".fill").style.width = `${percent}%`;
 }
