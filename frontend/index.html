@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberType // Haker Tezyozuv Markazi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    <div class="container">
+        <header>
+            <div class="logo"><span>&gt;_</span> cybertype<span class="blink">_</span></div>
+
+            <div class="controls">
+                <div class="group">
+                    <button class="type-btn active" data-type="time" id="t-time">Vaqt</button>
+                    <button class="type-btn" data-type="words" id="t-words">So'zlar</button>
+                </div>
+                <span class="divider">|</span>
+                <div class="group" id="amount-group">
+                    <button class="val-btn" data-val="15">15</button>
+                    <button class="val-btn active" data-val="30">30</button>
+                    <button class="val-btn" data-val="60">60</button>
+                </div>
+                <span class="divider">|</span>
+                <div class="group">
+                    <button class="opt-btn" id="opt-caps" title="Capitals">A-Z</button>
+                    <button class="opt-btn" id="opt-punct" title="Punctuation">.,!</button>
+                    <button class="opt-btn" id="opt-sym" title="Symbols">#@9</button>
+                </div>
+                <span class="divider">|</span>
+                <!-- Til almashtirgich (6 ta til) -->
+                <div class="group">
+                    <select id="lang-select" class="lang-select" title="Tilni tanlash">
+                        <option value="uz">UZ</option>
+                        <option value="en" selected>EN</option>
+                        <option value="ru">RU</option>
+                        <option value="de">DE</option>
+                        <option value="fr">FR</option>
+                        <option value="es">ES</option>
+                    </select>
+                </div>
+                <span class="divider">|</span>
+                <button class="nav-btn" id="nav-leaderboard">🏆 Top 50</button>
+                <button class="nav-btn" id="nav-auth">👤 <span id="auth-label">Kirish</span></button>
+                <button id="create-room-btn" class="battle-btn">+ Battle</button>
+            </div>
+        </header>
+
+        <!-- Auth Modal -->
+        <div id="auth-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-modal" id="close-auth">&times;</span>
+                <h2 id="modal-title">Hacker Terminal // Autentifikatsiya</h2>
+                <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 12px;">Yangi hisob yaratish uchun nickname va parol kiriting, yoki mavjud hisobga kiring.</p>
+                <div class="auth-form">
+                    <input type="text" id="auth-user" placeholder="Unikal Nickname kiriting">
+                    <input type="password" id="auth-pass" placeholder="Maxfiy parol">
+                    <div class="auth-buttons">
+                        <button id="register-btn" class="battle-btn">Ro'yxatdan o'tish</button>
+                        <button id="login-btn" class="nav-btn">Kirish</button>
+                    </div>
+                    <span id="auth-error" class="error-text"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Modal -->
+        <div id="leaderboard-modal" class="modal hidden">
+            <div class="modal-content lb-content">
+                <span class="close-modal" id="close-lb">&times;</span>
+                <h2>TOP 50 // Global Hacker Reytingi</h2>
+                <div class="lb-table-wrapper">
+                    <table id="lb-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Hacker</th>
+                                <th>WPM</th>
+                                <th>Aniqlik</th>
+                                <th>Sana</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lb-body">
+                            <!-- JS orqali to'ldiriladi -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="battle-panel" class="battle-panel hidden">
+            <div class="room-info">
+                <span id="room-label">Room link:</span>
+                <input type="text" id="room-link" readonly>
+                <button id="copy-link-btn" class="battle-btn">Nusxalash</button>
+            </div>
+            <div id="players-track" class="players-track"></div>
+        </div>
+
+        <main id="typing-area">
+            <div class="live-stats">
+                <span id="timer">30</span>
+                <span id="word-progress" class="hidden">0 / 30</span>
+                <span id="live-wpm">0 WPM</span>
+            </div>
+
+            <div id="words-wrapper" tabindex="0">
+                <div id="words"></div>
+            </div>
+
+            <div class="hint" id="hint-text">Qayta boshlash uchun <span>Tab</span> ni bosing</div>
+        </main>
+
+        <section id="result-screen" class="hidden">
+            <div class="result-grid">
+                <div class="stat-box">
+                    <div class="label">WPM</div>
+                    <div class="value" id="final-wpm">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label" id="acc-label">ANIQLIK</div>
+                    <div class="value" id="final-acc">100%</div>
+                </div>
+            </div>
+            <button id="restart-btn" class="battle-btn">Qayta boshlash</button>
+        </section>
+
+        <footer>
+            <div class="footer-info">
+                <span>SYSTEM // SECURE_CONNECTION</span>
+                <span id="current-user-display">Mehmon (Guest)</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
