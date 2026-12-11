@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberType // Battle Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .battle-lobby {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 70vh;
+            text-align: center;
+            gap: 20px;
+        }
+        .players-list {
+            display: flex;
+            gap: 16px;
+            margin-top: 10px;
+        }
+        .player-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .player-progress-bar {
+            margin: 10px 0;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        .player-progress-bar .bar {
+            background: var(--bg-color);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .player-progress-bar .fill {
+            background: var(--text-correct);
+            height: 100%;
+            width: 0%;
+            transition: width 0.15s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    <div class="container">
+        <header>
+            <div class="logo"><a href="/" style="color:inherit; text-decoration:none;"><span>&gt;_</span> cybertype<span class="blink">_</span> // BATTLE</a></div>
+            <div class="controls">
+                <button class="nav-btn" onclick="window.location.href='/'">Bosh sahifa</button>
+            </div>
+        </header>
+
+        <!-- Lobby / Join Screen -->
+        <div id="lobby-screen" class="battle-lobby">
+            <h2 id="lobby-title" style="color: #e2f5e6; font-size: 1.5rem;">Battle Xonasiga Xush Kelibsiz!</h2>
+            <p id="room-status-text" style="color: var(--text-dim);">Xonaga ulanish uchun quyidagi tugmani bosing:</p>
+            <div id="players-container" class="players-list"></div>
+            <button id="join-room-btn" class="battle-btn" style="font-size: 1.1rem; padding: 12px 32px;">Xonaga Qo'shilish (Join)</button>
+        </div>
+
+        <!-- Typing Arena -->
+        <main id="typing-area" class="hidden">
+            <div class="live-stats">
+                <span id="timer">30</span>
+                <span id="word-progress">0 / 40</span>
+                <span id="live-wpm">0 WPM</span>
+            </div>
+
+            <div id="battle-tracks" style="margin-bottom: 20px;">
+                <!-- O'yinchilar progresslari shu yerda chiqadi -->
+            </div>
+
+            <div id="words-wrapper" tabindex="0">
+                <div id="words"></div>
+            </div>
+
+            <div class="hint" id="hint-text">Matnni tez va xatosiz yozing!</div>
+        </main>
+
+        <!-- Result Screen -->
+        <section id="result-screen" class="hidden" style="text-align: center; margin: auto 0;">
+            <h2 style="color: #e2f5e6; margin-bottom: 20px;" id="battle-result-title">Poyga Yakunlandi!</h2>
+            <div class="result-grid" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 24px;">
+                <div class="stat-box" style="background: var(--panel-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 8px;">
+                    <div class="label" style="color: var(--text-dim);">WPM</div>
+                    <div class="value" id="final-wpm" style="font-size: 2rem; color: var(--text-correct);">0</div>
+                </div>
+                <div class="stat-box" style="background: var(--panel-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 8px;">
+                    <div class="label" style="color: var(--text-dim);">ANIQLIK</div>
+                    <div class="value" id="final-acc" style="font-size: 2rem;">100%</div>
+                </div>
+            </div>
+            <button id="rematch-btn" class="battle-btn" style="font-size: 1.1rem; padding: 12px 32px;">🔄 Yana o'ynaysizmi? (Rematch)</button>
+        </section>
+
+        <footer>
+            <div class="footer-info">
+                <span>SYSTEM // BATTLE_MODE</span>
+                <span id="room-id-display">Room</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/battle.js"></script>
+</body>
+</html>

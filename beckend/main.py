@@ -54,6 +54,10 @@ rooms: dict = {}
 async def get_index():
     return FileResponse("../frontend/index.html")
 
+@app.get("/battle")
+async def get_battle():
+    return FileResponse("../frontend/battle.html")
+
 @app.post("/api/register")
 async def register_user(user: UserRegister):
     username = user.username.strip()
@@ -95,6 +99,9 @@ async def login_user(user: UserRegister):
 async def save_score(score: ScoreSubmit):
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
+    cursor.execute("SELECT username FROM scores WHERE username = ?", (score.username,))
+    row = cursor.fetchone()
+    # Simple leaderboard or insert
     cursor.execute("INSERT INTO scores (username, wpm, accuracy) VALUES (?, ?, ?)", (score.username, score.wpm, score.accuracy))
     conn.commit()
     conn.close()
@@ -156,24 +163,50 @@ async def create_room(
 async def websocket_endpoint(websocket: WebSocket, room_id: str):
     await websocket.accept()
     if room_id not in rooms:
-        rooms[room_id] = {"words": generate_text(lang="en", word_count=40), "players": {}}
+        # Agar xona topilmasa yangi so'zlar bilan ochamiz
+        rooms[room_id] = {
+            "words": generate_text(lang="en", word_count=40),
+            "players": {}
+        }
 
-    player_id = str(uuid.uuid4())[:8]
+    player_id = str(uuid.uuid4())[:6]
     rooms[room_id]["players"][player_id] = {"socket": websocket, "progress": 0}
 
     try:
-        await websocket.send_json({"type": "init", "words": rooms[room_id]["words"]})
+        # Barcha o'yinchilarga aynan bitta xonadagi bir xil so'zlarni jo'natish
+        await websocket.send_json({
+            "type": "init",
+            "player_id": player_id,
+            "words": rooms[room_id]["words"]
+        })
 
         while True:
             data = await websocket.receive_json()
-            if "progress" in data:
-                rooms[room_id]["players"][player_id]["progress"] = data["progress"]
-                for p_id, p_data in rooms[room_id]["players"].items():
+            if data.get("type") == "progress":
+                progress = data.get("progress", 0)
+                rooms[room_id]["players"][player_id]["progress"] = progress
+
+                # Xonadagi barcha o'yinchilarga xabar berish
+                for p_id, p_data in list(rooms[room_id]["players"].items()):
                     try:
                         await p_data["socket"].send_json({
                             "type": "progress",
-                            "player": player_id,
-                            "progress": data["progress"]
+                            "player_id": player_id,
+                            "progress": progress,
+                            "finished": data.get("finished", False)
+                        })
+                    except:
+                        pass
+            elif data.get("type") == "rematch":
+                # Yangi so'zlar generatsiya qilib barchaga yuborish
+                new_words = generate_text(lang="en", word_count=40)
+                rooms[room_id]["words"] = new_words
+                for p_id, p_data in list(rooms[room_id]["players"].items()):
+                    try:
+                        await p_data["socket"].send_json({
+                            "type": "init",
+                            "player_id": p_id,
+                            "words": new_words
                         })
                     except:
                         pass
